@@ -1,0 +1,91 @@
+{{ 'ymal.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ymal.js' | asset_url }}" defer="defer"></script>
+
+{% assign custom_ymal_products = product.metafields.custom.ymal_products.value %}
+{% assign ymal_products = recommendations.products %}
+
+{% if custom_ymal_products != blank %}
+  {% assign ymal_products = custom_ymal_products %}
+{% endif %}
+
+<ymal-section data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.tiles_limit }}">
+  {% if ymal_products != blank %}
+    <section class="ymal js-ymal page-width" style="background: {{ section.settings.background }};">
+      <div class="ymal__header">
+        {% if section.settings.title != blank %}
+          <h2 class="ymal__title" style="color: {{ section.settings.title_color }};">
+            {{ section.settings.title }}
+          </h2>
+        {% endif %}
+
+        <div class="ymal__buttons">
+          <button
+            class="ymal__button ymal__button--prev js-ymal__swiper-button-prev"
+            type="button"
+            aria-label="Previous slide"
+          >
+            {{- 'icon-arrow.svg' | inline_asset_content -}}
+          </button>
+
+          <button
+            class="ymal__button ymal__button--next js-ymal__swiper-button-next"
+            type="button"
+            aria-label="Next slide"
+          >
+            {{- 'icon-arrow.svg' | inline_asset_content -}}
+          </button>
+        </div>
+      </div>
+
+      <div class="ymal__swiper swiper js-ymal__swiper">
+        <div class="ymal__swiper-wrapper swiper-wrapper">
+          {% for product_item in ymal_products limit: section.settings.tiles_limit %}
+            <div class="ymal__swiper-slide swiper-slide">
+              {% render 'card-product', card_product: product_item %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</ymal-section>
+
+{% schema %}
+{
+  "name": "You may also like",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "You may also like"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title Color",
+      "default": "#000"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Section Background",
+      "default": "#fff"
+    },
+    {
+      "type": "range",
+      "id": "tiles_limit",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 8,
+      "label": "Tiles Limit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "You may also like"
+    }
+  ]
+}
+{% endschema %}
